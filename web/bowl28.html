@@ -21,6 +21,22 @@ button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px}
+.btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:default}
+.mini{width:36px;height:36px;border:1px solid var(--line);background:var(--surface);border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0;flex:none}
+.mini[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.slotrow{display:flex;gap:8px;align-items:center}
+.slotrow .slot{flex:1;min-width:0}
+.day.today{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.tag .ico{width:12px;height:12px;vertical-align:-2px}
+.tag.fav .ico{fill:currentColor}
+.tag.ok{background:var(--accent);color:var(--accent-ink)}
+.lbl2{font-size:12px;letter-spacing:.04em;color:var(--muted);font-weight:600}
+.bowl .ph{border-radius:10px}
+.cook-step{font-size:24px;line-height:1.35;font-weight:600;padding:12px 0}
+.cook-tm{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.tm{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -36,6 +52,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
 <symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h3l2.5 11h9.5l2-8H7"/><circle cx="9.5" cy="19" r="1.3"/><circle cx="17" cy="19" r="1.3"/></symbol>
 <symbol id="i-save" viewBox="0 0 24 24"><path d="M6 4h10l3 3v13H6z"/><path d="M9 4v5h6V4M9 20v-6h6v6"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 4l2.5 5.2 5.7.8-4.1 4 1 5.7L12 17l-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/></symbol>
+<symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.2"/><circle cx="17" cy="6" r="2.2"/><circle cx="17" cy="18" r="2.2"/><path d="M8 11l7-4M8 13l7 4"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/></symbol>
 <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></symbol>
 </svg>
 
@@ -57,14 +81,21 @@ main{max-width:1000px;margin:0 auto;padding:20px 16px 48px}
 <header class="top"><div class="top-in">
   <div class="brand"><svg class="ico"><use href="#i-bowl"/></svg>Bowl28</div>
   <nav class="tabs" role="tablist">
-    <button class="tab" role="tab" id="t-sug" data-p="sug" aria-selected="true"><svg class="ico"><use href="#i-dice"/></svg>Navrhnúť bowl</button>
+    <button class="tab" role="tab" id="t-today" data-p="today" aria-selected="true"><svg class="ico"><use href="#i-sun"/></svg>Dnes</button>
+    <button class="tab" role="tab" id="t-sug" data-p="sug" aria-selected="false"><svg class="ico"><use href="#i-dice"/></svg>Navrhnúť bowl</button>
     <button class="tab" role="tab" id="t-rec" data-p="rec" aria-selected="false"><svg class="ico"><use href="#i-book"/></svg>Recepty</button>
     <button class="tab" role="tab" id="t-wk" data-p="wk" aria-selected="false"><svg class="ico"><use href="#i-cal"/></svg>Týždeň</button>
   </nav>
 </div></header>
 
 <main>
-<section class="panel on" id="p-sug">
+<section class="panel on" id="p-today">
+<div class="sec-h" style="margin-top:0"><h2>Dnes</h2><span id="today-d"></span></div>
+<p class="lead">Jedlá z tvojho týždňa. Tlačidlo Iné ho vymení, zámok v zázname Týždeň ho podrží.</p>
+<div class="grid" id="today"></div>
+</section>
+
+<section class="panel" id="p-sug">
 <style>
 .sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:20px 0 8px}
 .sec-h h3{font-size:15px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
@@ -131,6 +162,7 @@ textarea.inp{min-height:90px;resize:vertical}
   <input class="inp" id="q" type="search" placeholder="Hľadať recept" aria-label="Hľadať recept" style="flex:1;min-width:160px">
   <select class="inp" id="fm" aria-label="Jedlo"><option value="">Obed aj večera</option><option value="obed">Obed</option><option value="večera">Večera</option></select>
   <select class="inp" id="fp" aria-label="Bielkovina"></select>
+  <button class="chip" id="ffav" type="button" aria-pressed="false"><svg class="ico"><use href="#i-star"/></svg>Obľúbené</button>
 </div>
 <div class="rgrid" id="rgrid"></div>
 </section>
@@ -157,11 +189,12 @@ textarea.inp{min-height:90px;resize:vertical}
   <button class="btn pri sm" id="newweek"><svg class="ico"><use href="#i-dice"/></svg>Nový týždeň</button></div>
 <p class="lead">7 obedov a 7 večerí z tvojich receptov, bez opakovania. Klikni na jedlo pre detail.</p>
 <div class="week" id="week"></div>
-<div class="shop"><div class="sheet-h"><h3><span style="display:inline-flex;gap:8px;align-items:center"><svg class="ico"><use href="#i-cart"/></svg>Nákupný zoznam</span></h3></div><ul id="shop"></ul></div>
+<div class="shop"><div class="sheet-h"><h3><span style="display:inline-flex;gap:8px;align-items:center"><svg class="ico"><use href="#i-cart"/></svg>Nákupný zoznam</span></h3><button class="btn sm" id="shop-share" type="button"><svg class="ico"><use href="#i-share"/></svg>Zdieľať</button></div><ul id="shop"></ul></div>
 </section>
 </main>
 
 <div class="modal" id="m-det"><div class="sheet" id="det"></div></div>
+<div class="modal" id="m-cook"><div class="sheet" id="cook"></div></div>
 <div class="modal" id="m-add"><div class="sheet">
   <div class="sheet-b">
     <div class="sheet-h"><h2>Nový recept</h2><button class="xb" data-close aria-label="Zavrieť"><svg class="ico"><use href="#i-x"/></svg></button></div>
@@ -237,15 +270,20 @@ let user=LS.get('b28_user',[]);
 let photos=LS.get('b28_photos',{});
 let week=LS.get('b28_week',null);
 let shopDone=new Set(LS.get('b28_shopdone',[]));
+let favs=new Set(LS.get('b28_favs',[]));
+let cooked=LS.get('b28_cooked',{});
 const all=()=>[...SEED,...user];
 const findR=id=>all().find(r=>r.id===id);
 
 /* ---------- záložky ---------- */
-$$('.tab').forEach(t=>t.onclick=()=>{
-  $$('.tab').forEach(x=>x.setAttribute('aria-selected',x===t));
-  $$('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+t.dataset.p));
-  if(t.dataset.p==='wk')renderWeek();
-});
+function showTab(name){
+  $$('.tab').forEach(x=>x.setAttribute('aria-selected',x.dataset.p===name));
+  $$('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+name));
+  if(name==='today')renderToday();
+  if(name==='rec')renderRecipes();
+  if(name==='wk')renderWeek();
+}
+$$('.tab').forEach(t=>t.onclick=()=>showTab(t.dataset.p));
 
 /* ---------- výber surovín ---------- */
 function chip(id){return `<button class="chip" data-i="${id}" aria-pressed="${sel.has(id)}">${ico('check')}${esc(NAME[id])}</button>`}
@@ -264,6 +302,8 @@ function genBowl(){
   const wantVeg=[...sel].some(i=>ids('v').includes(i));
   let PP=(wantVeg&&!wantFruit)?P.filter(i=>i!=='jogurt'):P;
   if(!PP.length)PP=P;
+  const recent=new Set(Object.keys(cooked).filter(id=>Date.now()-cooked[id]<2*864e5&&findR(id)).map(id=>findR(id).p));
+  const PP2=PP.filter(i=>!recent.has(i));if(PP2.length)PP=PP2;
   let p=rnd(PP);
   let sweet=SWEETP.includes(p)&&(wantFruit||!wantVeg);
   const RAW=['uhorka','salat','kapusta','spinat','mrkva'];
@@ -338,32 +378,53 @@ $('#go').onclick=suggest;
 
 /* ---------- recepty ---------- */
 function placeholder(){return `<div class="ph">${ico('bowl')}</div>`}
+function matchInfo(r){const need=[r.p,...r.v,r.f];const have=need.filter(i=>sel.has(i));return {have:have.length,n:need.length,miss:need.filter(i=>!sel.has(i))}}
 function recCard(r){
   const u=photoOf(r.id);const img=u?`<div class="ph"><img src="${esc(u)}" alt="${esc(r.n)}" loading="lazy"></div>`:placeholder();
-  return `<button class="rc" data-r="${r.id}">${img}<div class="rc-b"><h3>${esc(r.n)}</h3><div class="meta"><span class="tag">${r.meal}</span><span class="tag">${esc(NAME[r.p])}</span><span class="tag">${r.time} min</span></div></div></button>`;
+  let mt='';
+  if(sel.size){const m=matchInfo(r);mt=`<span class="tag${m.have===m.n?' ok':''}">Máš ${m.have} z ${m.n}</span>`}
+  const fv=favs.has(r.id)?`<span class="tag fav" aria-label="Obľúbené">${ico('star')}</span>`:'';
+  return `<button class="rc" data-r="${r.id}">${img}<div class="rc-b"><h3>${esc(r.n)}</h3><div class="meta">${fv}<span class="tag">${r.meal}</span><span class="tag">${esc(NAME[r.p])}</span><span class="tag">${r.time} min</span>${mt}</div></div></button>`;
 }
 function bindCards(root){$$(root+' [data-r]').forEach(b=>b.onclick=()=>openDetail(b.dataset.r))}
 function renderRecipes(){
-  const q=$('#q').value.trim().toLowerCase(),m=$('#fm').value,p=$('#fp').value;
-  const list=all().filter(r=>(!m||r.meal===m)&&(!p||r.p===p)&&(!q||(r.n+' '+[r.p,...r.v,r.f].map(i=>NAME[i]).join(' ')).toLowerCase().includes(q)));
+  const q=$('#q').value.trim().toLowerCase(),m=$('#fm').value,p=$('#fp').value,fo=$('#ffav').getAttribute('aria-pressed')==='true';
+  let list=all().filter(r=>(!m||r.meal===m)&&(!p||r.p===p)&&(!fo||favs.has(r.id))&&(!q||(r.n+' '+[r.p,...r.v,r.f].map(i=>NAME[i]).join(' ')).toLowerCase().includes(q)));
+  if(sel.size)list=list.map(r=>({r,h:matchInfo(r)})).sort((a,b)=>(b.h.have-a.h.have)||(a.h.miss.length-b.h.miss.length)).map(x=>x.r);
   $('#rgrid').innerHTML=list.length?list.map(recCard).join(''):'<div class="empty">Žiadny recept nevyhovuje filtru.</div>';
   bindCards('#rgrid');
 }
 $('#fp').innerHTML='<option value="">Každá bielkovina</option>'+ING.p.map(([i,n])=>`<option value="${i}">${n}</option>`).join('');
 ['q','fm','fp'].forEach(i=>$('#'+i).addEventListener('input',renderRecipes));
+$('#ffav').onclick=e=>{const b=e.currentTarget;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');renderRecipes()};
+
+const isCookedToday=id=>cooked[id]&&new Date(cooked[id]).toDateString()===new Date().toDateString();
+function toggleCooked(id){if(isCookedToday(id))delete cooked[id];else cooked[id]=Date.now();LS.set('b28_cooked',cooked)}
+function toggleFav(id){favs.has(id)?favs.delete(id):favs.add(id);LS.set('b28_favs',[...favs])}
+function refreshViews(){renderRecipes();renderToday();renderWeek();renderFromRepo()}
 
 function openDetail(id){
   const r=findR(id);if(!r)return;
-  const u=photoOf(id);const img=u?`<div class="ph"><img src="${esc(u)}" alt="${esc(r.n)}"></div>`:placeholder();
+  const u=photoOf(id);
+  const img=u?`<div class="ph"><img src="${esc(u)}" alt="${esc(r.n)}"></div>`:placeholder();
   const cr=(!photos[id]&&PH[id])?`<div class="hint">Foto: <a href="${esc(PH[id].page)}" target="_blank" rel="noopener">${esc(PH[id].by)}</a>, ${esc(PH[id].lic)}</div>`:'';
+  const mi=matchInfo(r);
+  const need=sel.size?`<div class="row"><b>Výber</b><span>${mi.miss.length?'Chýba: '+mi.miss.map(i=>esc(NAME[i])).join(', '):'Máš všetko'}</span></div>`:'';
+  const fav=favs.has(id),done=isCookedToday(id);
   $('#det').innerHTML=`${img}<div class="sheet-b">
     <div class="sheet-h"><h2>${esc(r.n)}</h2><button class="xb" data-close aria-label="Zavrieť">${ico('x')}</button></div>
-    <div class="meta"><span class="tag">${r.meal}</span><span class="tag">${ico('clock').replace('class="ico"','class="ico" style="width:12px;height:12px;vertical-align:-2px"')} ${r.time} min</span></div>
+    <div class="meta"><span class="tag">${r.meal}</span><span class="tag">${r.time} min</span></div>
     <div class="row"><b>Bielkovina</b><span>${esc(NAME[r.p])}</span></div>
     <div class="row"><b>Objem</b><span>${r.v.map(i=>esc(NAME[i])).join(', ')}</span></div>
     <div class="row"><b>Tuk</b><span>${esc(NAME[r.f])}</span></div>
+    ${need}
     <ol class="steps" style="color:var(--ink)">${r.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <div class="btnrow">
+      <button class="btn pri sm" id="d-cook">${ico('play')}Varenie</button>
+      <button class="btn sm" id="d-fav" aria-pressed="${fav}">${ico('star')}${fav?'Obľúbené':'Do obľúbených'}</button>
+      <button class="btn sm" id="d-done" aria-pressed="${done}">${ico('check')}${done?'Uvarené dnes':'Označiť uvarené'}</button>
+    </div>
+    <div class="btnrow">
       <label class="btn sm" style="cursor:pointer">${ico('cam')}${photos[id]?'Zmeniť fotku':PH[id]?'Nahrať vlastnú fotku':'Pridať fotku'}<input type="file" accept="image/*" id="d-ph" hidden></label>
       ${photos[id]?`<button class="btn sm" id="d-rm">${ico('x')}Odstrániť fotku</button>`:''}
       ${r.own?`<button class="btn sm" id="d-del">${ico('trash')}Zmazať recept</button>`:''}
@@ -371,9 +432,12 @@ function openDetail(id){
     ${cr}<div class="hint" id="d-err"></div>
   </div>`;
   $('#m-det').classList.add('on');
-  $('#d-ph').onchange=async e=>{const f=e.target.files[0];if(!f)return;const ok=await setPhoto(id,f);if(ok){openDetail(id);renderRecipes();renderFromRepo()}else $('#d-err').textContent='Fotka sa nedá uložiť (plné úložisko prehliadača). Skús menšiu fotku alebo zmaž inú.'};
-  const rm=$('#d-rm');if(rm)rm.onclick=()=>{delete photos[id];LS.set('b28_photos',photos);openDetail(id);renderRecipes()};
-  const del=$('#d-del');if(del)del.onclick=()=>{user=user.filter(x=>x.id!==id);delete photos[id];LS.set('b28_user',user);LS.set('b28_photos',photos);closeAll();renderRecipes();renderFromRepo()};
+  $('#d-cook').onclick=()=>openCook(id);
+  $('#d-fav').onclick=()=>{toggleFav(id);openDetail(id);refreshViews()};
+  $('#d-done').onclick=()=>{toggleCooked(id);openDetail(id);refreshViews()};
+  $('#d-ph').onchange=async e=>{const f=e.target.files[0];if(!f)return;const ok=await setPhoto(id,f);if(ok){openDetail(id);refreshViews()}else $('#d-err').textContent='Fotka sa nedá uložiť (plné úložisko prehliadača). Skús menšiu fotku alebo zmaž inú.'};
+  const rm=$('#d-rm');if(rm)rm.onclick=()=>{delete photos[id];LS.set('b28_photos',photos);openDetail(id);refreshViews()};
+  const del=$('#d-del');if(del)del.onclick=()=>{user=user.filter(x=>x.id!==id);delete photos[id];favs.delete(id);LS.set('b28_user',user);LS.set('b28_photos',photos);LS.set('b28_favs',[...favs]);closeAll();refreshViews()};
 }
 function shrink(file){
   return new Promise((res,rej)=>{
@@ -414,32 +478,159 @@ $('#a-save').onclick=async()=>{
   closeAll();renderRecipes();
 };
 
-/* ---------- týždeň ---------- */
-function newWeek(){
-  const mk=meal=>{const l=shuffle(all().filter(r=>r.meal===meal));const out=[];let i=0;
-    while(out.length<7){const r=l[i%l.length];out.push(r.id);i++}
-    // zabráň rovnakej bielkovine dva dni po sebe
-    for(let k=1;k<7;k++){if(findR(out[k]).p===findR(out[k-1]).p){for(let j=k+1;j<7;j++){if(findR(out[j]).p!==findR(out[k-1]).p&&(k+1>=7||findR(out[j]).p!==findR(out[k+1]).p)){[out[k],out[j]]=[out[j],out[k]];break}}}}
-    return out};
-  week={o:mk('obed'),v:mk('večera')};LS.set('b28_week',week);shopDone=new Set();LS.set('b28_shopdone',[]);
+/* ---------- týždeň, dnes, nákupný zoznam ---------- */
+const DN=['Pondelok','Utorok','Streda','Štvrtok','Piatok','Sobota','Nedeľa'];
+const dayIdx=()=>(new Date().getDay()+6)%7;
+function mondayKey(){const d=new Date();d.setDate(d.getDate()-dayIdx());return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function saveWeek(){LS.set('b28_week',week)}
+function ranked(meal,exclude){
+  const now=Date.now(),W=7*864e5;
+  return all().filter(r=>r.meal===meal&&!exclude.has(r.id)).map(r=>({r,s:(favs.has(r.id)?-1.5:0)+((cooked[r.id]&&now-cooked[r.id]<W)?2:0)+Math.random()*2})).sort((a,b)=>a.s-b.s).map(x=>x.r);
 }
-function renderWeek(){
-  if(!week||!week.o.every(findR)||!week.v.every(findR))newWeek();
-  const D=['Pondelok','Utorok','Streda','Štvrtok','Piatok','Sobota','Nedeľa'];
-  $('#week').innerHTML=D.map((d,i)=>`<div class="day"><h3>${d}</h3>
-    <button class="slot" data-r="${week.o[i]}"><small>Obed</small><span>${esc(findR(week.o[i]).n)}</span></button>
-    <button class="slot" data-r="${week.v[i]}"><small>Večera</small><span>${esc(findR(week.v[i]).n)}</span></button></div>`).join('');
-  bindCards('#week');
+function newWeek(){
+  const old=week&&week.start===mondayKey()&&week.o&&week.v?week:null;
+  const lk=old&&old.lk?old.lk.filter(k=>old[k[0]]&&findR(old[k[0]][+k.slice(1)])):[];
+  const nw={o:[],v:[],lk,start:mondayKey()};
+  for(const m of ['o','v']){
+    const meal=m==='o'?'obed':'večera';
+    const fixed=new Map(lk.filter(k=>k[0]===m).map(k=>[+k.slice(1),old[m][+k.slice(1)]]));
+    let pool=ranked(meal,new Set(fixed.values())),pi=0;
+    const out=[];
+    for(let i=0;i<7;i++){
+      if(fixed.has(i)){out.push(fixed.get(i));continue}
+      if(pi>=pool.length){pool=ranked(meal,new Set());pi=0}
+      out.push(pool[pi++].id);
+    }
+    for(let k=1;k<7;k++){
+      if(fixed.has(k))continue;
+      if(findR(out[k]).p===findR(out[k-1]).p){
+        for(let j=k+1;j<7;j++){
+          if(fixed.has(j))continue;
+          const pj=findR(out[j]).p;
+          if(pj!==findR(out[k-1]).p&&(k+1>=7||pj!==findR(out[k+1]).p)){[out[k],out[j]]=[out[j],out[k]];break}
+        }
+      }
+    }
+    nw[m]=out;
+  }
+  week=nw;saveWeek();shopDone=new Set();LS.set('b28_shopdone',[]);
+}
+function ensureWeek(){if(!week||week.start!==mondayKey()||!week.o||!week.v||!week.o.every(findR)||!week.v.every(findR)){newWeek()}if(!week.lk)week.lk=[]}
+function swapSlot(k){
+  ensureWeek();const m=k[0],i=+k.slice(1),meal=m==='o'?'obed':'večera';
+  let c=ranked(meal,new Set(week[m]));
+  if(!c.length)c=ranked(meal,new Set([week[m][i]]));
+  if(!c.length)return;
+  week[m][i]=c[0].id;saveWeek();renderToday();renderWeek();
+}
+function toggleLock(k){ensureWeek();const a=week.lk;const x=a.indexOf(k);x>=0?a.splice(x,1):a.push(k);saveWeek();renderWeek()}
+function slotHTML(m,i){
+  const r=findR(week[m][i]),k=m+i,lk=week.lk.includes(k);
+  return `<div class="slotrow"><button class="slot" data-r="${r.id}"><small>${m==='o'?'Obed':'Večera'}</small><span>${esc(r.n)}</span></button>
+  <button class="mini" data-swap="${k}" title="Iné jedlo" aria-label="Iné jedlo">${ico('swap')}</button>
+  <button class="mini" data-lock="${k}" aria-pressed="${lk}" title="Zamknúť" aria-label="Zamknúť jedlo">${ico('lock')}</button></div>`;
+}
+function bindPlan(root){
+  $$(root+' [data-swap]').forEach(b=>b.onclick=()=>swapSlot(b.dataset.swap));
+  $$(root+' [data-lock]').forEach(b=>b.onclick=()=>toggleLock(b.dataset.lock));
+}
+function shopList(){
   const cnt={};[...week.o,...week.v].forEach(id=>{const r=findR(id);[r.p,...r.v,r.f].forEach(i=>cnt[i]=(cnt[i]||0)+1)});
   const order=['p','v','o','f'];const rank=i=>order.findIndex(k=>ING[k].some(x=>x[0]===i));
-  const items=Object.keys(cnt).sort((a,b)=>rank(a)-rank(b));
-  $('#shop').innerHTML=items.map(i=>`<li class="${shopDone.has(i)?'done':''}"><button data-s="${i}" aria-pressed="${shopDone.has(i)}" aria-label="Kúpené: ${esc(NAME[i])}">${ico('check')}</button><span>${esc(NAME[i])} (${cnt[i]}×)</span></li>`).join('');
+  return Object.keys(cnt).sort((a,b)=>rank(a)-rank(b)).map(i=>[i,cnt[i]]);
+}
+function renderWeek(){
+  ensureWeek();
+  const t=dayIdx();
+  $('#week').innerHTML=DN.map((d,i)=>`<div class="day${i===t?' today':''}"><h3>${d}${i===t?' (dnes)':''}</h3>${slotHTML('o',i)}${slotHTML('v',i)}</div>`).join('');
+  bindCards('#week');bindPlan('#week');
+  $('#shop').innerHTML=shopList().map(([i,n])=>`<li class="${shopDone.has(i)?'done':''}"><button data-s="${i}" aria-pressed="${shopDone.has(i)}" aria-label="Kúpené: ${esc(NAME[i])}">${ico('check')}</button><span>${esc(NAME[i])} (${n}×)</span></li>`).join('');
   $$('#shop button').forEach(b=>b.onclick=()=>{const i=b.dataset.s;shopDone.has(i)?shopDone.delete(i):shopDone.add(i);LS.set('b28_shopdone',[...shopDone]);renderWeek()});
 }
-$('#newweek').onclick=()=>{newWeek();renderWeek()};
+$('#newweek').onclick=()=>{newWeek();renderToday();renderWeek()};
+
+function shareText(t,btn){
+  if(window.AndroidBridge&&AndroidBridge.shareText){try{AndroidBridge.shareText(t);return}catch(e){}}
+  if(navigator.share){navigator.share({text:t}).catch(()=>{});return}
+  const done=()=>{if(btn){const o=btn.innerHTML;btn.innerHTML=ico('check')+'Skopírované';setTimeout(()=>btn.innerHTML=o,1800)}};
+  try{navigator.clipboard.writeText(t).then(done,()=>fallbackCopy(t,done))}catch(e){fallbackCopy(t,done)}
+}
+function fallbackCopy(t,done){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');done()}catch(e){}a.remove()}
+$('#shop-share').onclick=e=>{
+  ensureWeek();
+  const items=shopList().filter(([i])=>!shopDone.has(i)).map(([i,n])=>'- '+NAME[i]+' ('+n+'x)');
+  shareText('Nákupný zoznam Bowl28\n'+(items.length?items.join('\n'):'Všetko kúpené'),e.currentTarget);
+};
+
+/* ---------- dnes ---------- */
+function todayCard(m,i){
+  const r=findR(week[m][i]),u=photoOf(r.id),done=isCookedToday(r.id);
+  const img=u?`<div class="ph"><img src="${esc(u)}" alt="${esc(r.n)}" loading="lazy"></div>`:placeholder();
+  let mt='';if(sel.size){const x=matchInfo(r);mt=`<div class="row"><b>Výber</b><span>${x.miss.length?'Chýba: '+x.miss.map(j=>esc(NAME[j])).join(', '):'Máš všetko'}</span></div>`}
+  return `<article class="bowl">${img}<small class="lbl2">${m==='o'?'OBED':'VEČERA'}</small><h3>${esc(r.n)}</h3>
+    <div class="meta"><span class="tag">${esc(NAME[r.p])}</span><span class="tag">${r.time} min</span>${favs.has(r.id)?`<span class="tag fav">${ico('star')}</span>`:''}</div>${mt}
+    <ol class="steps">${r.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+    <div class="btnrow"><button class="btn pri sm" data-cook="${r.id}">${ico('play')}Varenie</button>
+    <button class="btn sm" data-swap="${m+i}">${ico('swap')}Iné</button>
+    <button class="btn sm" data-done="${r.id}" aria-pressed="${done}">${ico('check')}${done?'Uvarené':'Označiť uvarené'}</button>
+    <button class="btn sm" data-r="${r.id}">Detail</button></div></article>`;
+}
+function renderToday(){
+  ensureWeek();const i=dayIdx();
+  $('#today-d').textContent=DN[i];
+  $('#today').innerHTML=['o','v'].map(m=>todayCard(m,i)).join('');
+  bindCards('#today');bindPlan('#today');
+  $$('#today [data-cook]').forEach(b=>b.onclick=()=>openCook(b.dataset.cook));
+  $$('#today [data-done]').forEach(b=>b.onclick=()=>{toggleCooked(b.dataset.done);renderToday();renderRecipes()});
+}
+
+/* ---------- varenie krok za krokom ---------- */
+let ck={r:null,i:0,tm:null,end:0,wl:null,ctx:null};
+function minutesIn(t){const m=t.match(/(\d+)(?:\s*až\s*(\d+))?\s*min/);return m?+(m[2]||m[1]):0}
+async function lockScreen(){try{if(navigator.wakeLock)ck.wl=await navigator.wakeLock.request('screen')}catch(e){}}
+function unlockScreen(){try{ck.wl&&ck.wl.release()}catch(e){}ck.wl=null}
+function stopTimer(){if(ck.tm){clearInterval(ck.tm);ck.tm=null}ck.end=0}
+function tick(){
+  const e=$('#tm-v');if(!e||!ck.end)return;
+  const left=Math.max(0,Math.round((ck.end-Date.now())/1000));
+  e.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+  if(left<=0){stopTimer();e.textContent='Hotovo!';ring()}
+}
+function ring(){
+  try{navigator.vibrate&&navigator.vibrate([300,150,300,150,300])}catch(e){}
+  try{const c=ck.ctx;if(!c)return;const o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.value=.2;o.start();o.stop(c.currentTime+.7)}catch(e){}
+}
+function startTimer(min){
+  stopTimer();
+  try{ck.ctx=ck.ctx||new (window.AudioContext||window.webkitAudioContext)();ck.ctx.resume&&ck.ctx.resume()}catch(e){}
+  ck.end=Date.now()+min*60000;tick();ck.tm=setInterval(tick,500);
+}
+function openCook(id){
+  const r=findR(id);if(!r)return;
+  closeAll();ck.r=r;ck.i=0;$('#m-cook').classList.add('on');lockScreen();renderCook();
+}
+function renderCook(){
+  stopTimer();
+  const s=ck.r.steps,i=ck.i,txt=s[i],mm=minutesIn(txt),last=i===s.length-1;
+  $('#cook').innerHTML=`<div class="sheet-b">
+    <div class="sheet-h"><h2>${esc(ck.r.n)}</h2><button class="xb" data-close aria-label="Zavrieť">${ico('x')}</button></div>
+    <div class="hint">Krok ${i+1} z ${s.length}</div>
+    <div class="cook-step">${esc(txt)}</div>
+    ${mm?`<div class="cook-tm"><button class="btn" id="tm-go" type="button">${ico('clock')}Časovač ${mm} min</button><span class="tm" id="tm-v"></span></div>`:''}
+    <div class="btnrow"><button class="btn" id="ck-prev" type="button" ${i?'':'disabled'}>${ico('left')}Späť</button>
+    <button class="btn pri" id="ck-next" type="button">${last?'Hotovo'+ico('check'):'Ďalej'+ico('right')}</button></div>
+  </div>`;
+  const g=$('#tm-go');if(g)g.onclick=()=>startTimer(mm);
+  $('#ck-prev').onclick=()=>{if(ck.i>0){ck.i--;renderCook()}};
+  $('#ck-next').onclick=()=>{
+    if(!last){ck.i++;renderCook();return}
+    if(!isCookedToday(ck.r.id))toggleCooked(ck.r.id);
+    closeAll();refreshViews();
+  };
+}
 
 /* ---------- modály ---------- */
-function closeAll(){$$('.modal').forEach(m=>m.classList.remove('on'))}
+function closeAll(){$$('.modal').forEach(m=>m.classList.remove('on'));stopTimer();unlockScreen()}
 document.addEventListener('click',e=>{if(e.target.closest('[data-close]')||e.target.classList.contains('modal'))closeAll()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
 
@@ -466,7 +657,8 @@ window.b28Back=()=>{const m=$$('.modal.on');if(m.length){closeAll();return true}
   B.checkUpdate(false);
 })();
 
-renderPickers();renderRecipes();suggest();
+renderPickers();renderRecipes();suggest();showTab('today');
+if('serviceWorker' in navigator&&location.protocol==='https:'&&location.hostname==='dvaosem.com')navigator.serviceWorker.register('/bowl28-sw.js',{updateViaCache:'none'}).catch(()=>{});
 </script>
 </body>
 </html>
