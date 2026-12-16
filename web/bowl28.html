@@ -126,7 +126,7 @@ textarea.inp{min-height:90px;resize:vertical}
 </style>
 <div class="sec-h" style="margin-top:0"><h2>Zbierka receptov</h2>
   <button class="btn pri sm" id="add"><svg class="ico"><use href="#i-plus"/></svg>Nový recept</button></div>
-<p class="lead">Fotky si pridávaš sám (ikona fotoaparátu v detaile receptu). Ukladajú sa len v tomto prehliadači.</p>
+<p class="lead">K hotovým receptom sú voľné fotky (autor je uvedený v detaile). Vlastnú fotku nahráš v detaile receptu, ukladá sa len v tomto zariadení.</p>
 <div class="filters">
   <input class="inp" id="q" type="search" placeholder="Hľadať recept" aria-label="Hľadať recept" style="flex:1;min-width:160px">
   <select class="inp" id="fm" aria-label="Jedlo"><option value="">Obed aj večera</option><option value="obed">Obed</option><option value="večera">Večera</option></select>
@@ -222,6 +222,9 @@ const SEED=[
  {id:'s14',n:'Omeleta z bielkov so špenátom',meal:'večera',time:10,p:'bielka',v:['sampinony','spinat'],f:'avokado',steps:['Šampiňóny opeč na suchej panvici.','Zalej bielkami, pridaj špenát a preložiť na omeletu.','Podávaj s polovicou avokáda.']}
 ];
 
+/* Fotky z Openverse (CC licencie), autor a licencia sa zobrazujú v detaile receptu */
+const PH={"s1": {"src": "bowl28/img/s1.jpg", "by": "avlxyz", "lic": "CC BY-SA 2.0", "page": "https://www.flickr.com/photos/10559879@N00/319446299"}, "s2": {"src": "bowl28/img/s2.jpg", "by": "Loozrboy", "lic": "CC BY-SA 2.0", "page": "https://www.flickr.com/photos/30624156@N00/4006599595"}, "s3": {"src": "bowl28/img/s3.jpg", "by": "goodiesfirst", "lic": "CC BY 2.0", "page": "https://www.flickr.com/photos/49215102@N00/9907340556"}, "s4": {"src": "bowl28/img/s4.jpg", "by": "theresac", "lic": "CC BY-SA 2.0", "page": "https://www.flickr.com/photos/44927322@N00/6443787823"}, "s5": {"src": "bowl28/img/s5.jpg", "by": "theresac", "lic": "CC BY-SA 2.0", "page": "https://www.flickr.com/photos/44927322@N00/5277862066"}, "s6": {"src": "bowl28/img/s6.jpg", "by": "crd!", "lic": "CC BY-SA 2.0", "page": "https://www.flickr.com/photos/61324768@N00/2394403625"}, "s7": {"src": "bowl28/img/s7.jpg", "by": "Average Jane", "lic": "CC BY 2.0", "page": "https://www.flickr.com/photos/64401168@N00/3604928038"}, "s8": {"src": "bowl28/img/s8.jpg", "by": "aMichiganMom", "lic": "CC BY 2.0", "page": "https://www.flickr.com/photos/11172002@N05/3966462156"}, "s9": {"src": "bowl28/img/s9.jpg", "by": "ted_major", "lic": "CC BY-SA 2.0", "page": "https://www.flickr.com/photos/47429460@N00/7494176722"}, "s10": {"src": "bowl28/img/s10.jpg", "by": "adobo express", "lic": "CC BY 2.0", "page": "https://www.flickr.com/photos/37277211@N03/29031727712"}, "s11": {"src": "bowl28/img/s11.jpg", "by": "AndyRobertsPhotos", "lic": "CC BY 2.0", "page": "https://www.flickr.com/photos/21372046@N00/5596019713"}, "s14": {"src": "bowl28/img/s14.jpg", "by": "parminkhosravi1388", "lic": "Public domain", "page": "https://www.flickr.com/photos/197169134@N03/52665139662"}};
+const photoOf=id=>photos[id]||(PH[id]&&PH[id].src)||'';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
@@ -332,7 +335,7 @@ $('#go').onclick=suggest;
 /* ---------- recepty ---------- */
 function placeholder(){return `<div class="ph">${ico('bowl')}</div>`}
 function recCard(r){
-  const img=photos[r.id]?`<div class="ph"><img src="${photos[r.id]}" alt="${esc(r.n)}"></div>`:placeholder();
+  const u=photoOf(r.id);const img=u?`<div class="ph"><img src="${esc(u)}" alt="${esc(r.n)}" loading="lazy"></div>`:placeholder();
   return `<button class="rc" data-r="${r.id}">${img}<div class="rc-b"><h3>${esc(r.n)}</h3><div class="meta"><span class="tag">${r.meal}</span><span class="tag">${esc(NAME[r.p])}</span><span class="tag">${r.time} min</span></div></div></button>`;
 }
 function bindCards(root){$$(root+' [data-r]').forEach(b=>b.onclick=()=>openDetail(b.dataset.r))}
@@ -347,7 +350,8 @@ $('#fp').innerHTML='<option value="">Každá bielkovina</option>'+ING.p.map(([i,
 
 function openDetail(id){
   const r=findR(id);if(!r)return;
-  const img=photos[id]?`<div class="ph"><img src="${photos[id]}" alt="${esc(r.n)}"></div>`:placeholder();
+  const u=photoOf(id);const img=u?`<div class="ph"><img src="${esc(u)}" alt="${esc(r.n)}"></div>`:placeholder();
+  const cr=(!photos[id]&&PH[id])?`<div class="hint">Foto: <a href="${esc(PH[id].page)}" target="_blank" rel="noopener">${esc(PH[id].by)}</a>, ${esc(PH[id].lic)}</div>`:'';
   $('#det').innerHTML=`${img}<div class="sheet-b">
     <div class="sheet-h"><h2>${esc(r.n)}</h2><button class="xb" data-close aria-label="Zavrieť">${ico('x')}</button></div>
     <div class="meta"><span class="tag">${r.meal}</span><span class="tag">${ico('clock').replace('class="ico"','class="ico" style="width:12px;height:12px;vertical-align:-2px"')} ${r.time} min</span></div>
@@ -356,11 +360,11 @@ function openDetail(id){
     <div class="row"><b>Tuk</b><span>${esc(NAME[r.f])}</span></div>
     <ol class="steps" style="color:var(--ink)">${r.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <label class="btn sm" style="cursor:pointer">${ico('cam')}${photos[id]?'Zmeniť fotku':'Pridať fotku'}<input type="file" accept="image/*" id="d-ph" hidden></label>
+      <label class="btn sm" style="cursor:pointer">${ico('cam')}${photos[id]?'Zmeniť fotku':PH[id]?'Nahrať vlastnú fotku':'Pridať fotku'}<input type="file" accept="image/*" id="d-ph" hidden></label>
       ${photos[id]?`<button class="btn sm" id="d-rm">${ico('x')}Odstrániť fotku</button>`:''}
       ${r.own?`<button class="btn sm" id="d-del">${ico('trash')}Zmazať recept</button>`:''}
     </div>
-    <div class="hint" id="d-err"></div>
+    ${cr}<div class="hint" id="d-err"></div>
   </div>`;
   $('#m-det').classList.add('on');
   $('#d-ph').onchange=async e=>{const f=e.target.files[0];if(!f)return;const ok=await setPhoto(id,f);if(ok){openDetail(id);renderRecipes();renderFromRepo()}else $('#d-err').textContent='Fotka sa nedá uložiť (plné úložisko prehliadača). Skús menšiu fotku alebo zmaž inú.'};
