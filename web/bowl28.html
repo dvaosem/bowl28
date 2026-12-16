@@ -12,6 +12,7 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#1f1d1b;--surface:#2a2724;--ink:#ebe7e0;--muted:#9d968b;--line:#3b3732;--accent:#d9d3c8;--accent-ink:#1f1d1b;--soft:#35312d}}
 :root[data-theme="dark"]{color-scheme:dark;--bg:#1f1d1b;--surface:#2a2724;--ink:#ebe7e0;--muted:#9d968b;--line:#3b3732;--accent:#d9d3c8;--accent-ink:#1f1d1b;--soft:#35312d}
 [hidden]{display:none!important}
+#updbar:not([hidden]){display:flex!important}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.45}
@@ -50,6 +51,9 @@ main{max-width:1000px;margin:0 auto;padding:20px 16px 48px}
 .lead{color:var(--muted);margin:4px 0 16px}
 .panel{display:none}.panel.on{display:block}
 </style>
+<div id="updbar" hidden style="position:sticky;top:0;z-index:30;background:var(--accent);color:var(--accent-ink);padding:10px 16px;display:none;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+  <span id="updbar-t"></span><button class="btn sm" id="updbar-go" type="button" style="color:var(--ink)">Aktualizovať</button>
+</div>
 <header class="top"><div class="top-in">
   <div class="brand"><svg class="ico"><use href="#i-bowl"/></svg>Bowl28</div>
   <nav class="tabs" role="tablist">
@@ -440,15 +444,17 @@ window.b28Back=()=>{const m=$$('.modal.on');if(m.length){closeAll();return true}
   try{t.textContent='Verzia aplikácie: build '+B.getAppBuild()}catch(e){}
   window.b28OnUpdate=j=>{
     if(j.error){t.textContent=j.manual?'Aktualizáciu sa nepodarilo skontrolovať.':t.textContent;return}
-    if(j.latest>j.current){t.textContent='Nová verzia: build '+j.latest;go.hidden=false}
+    if(j.latest>j.current){t.textContent='Nová verzia: build '+j.latest;go.hidden=false;$('#updbar-t').textContent='Je dostupná nová verzia appky (build '+j.latest+').';$('#updbar').hidden=false}
     else if(j.manual){t.textContent='Máš najnovšiu verziu (build '+j.current+').'}
   };
   window.b28OnUpdateProgress=p=>{
     go.disabled=p>=0&&p<=100;
-    t.textContent=p===-2?'Povoľ inštaláciu z tejto appky v nastaveniach a klikni znova.':p===-1?'Sťahovanie zlyhalo.':p===101?'Otvára sa inštalátor.':'Sťahujem '+p+' %';
+    const msg=p===-2?'Povoľ inštaláciu z tejto appky v nastaveniach a klikni znova.':p===-1?'Sťahovanie zlyhalo.':p===101?'Otvára sa inštalátor.':'Sťahujem '+p+' %';
+    t.textContent=msg;if(!$('#updbar').hidden)$('#updbar-t').textContent=msg;
   };
   chk.onclick=()=>B.checkUpdate(true);
   go.onclick=()=>B.installUpdate();
+  $('#updbar-go').onclick=()=>B.installUpdate();
   B.checkUpdate(false);
 })();
 
